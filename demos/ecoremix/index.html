@@ -754,6 +754,37 @@ header .pages { order: 2; margin-left: auto; padding: 5px; gap: 5px; border-radi
 #fp-scan:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #fp-dock [data-fhalf] { white-space: nowrap; }
 @media (max-width: 1500px) { #fp-sdock .sl-ax svg { display: none; } #fp-sdock .seg button { padding: 8px 8px; font-size: 15px; } #fstage #fp-sdock .fp-dg.grow { flex-basis: 280px; gap: 8px; } #fstage #fp-spos { min-width: 80px; width: 80px; flex-basis: 80px; } #fstage #fp-spos-v { min-width: 106px; font-size: 16px; } #fp-scan { min-width: 78px; padding: 8px 9px; } }
+/* ---------- 3D_24: 데드존 탭 — 동그라미에 실제 값, 범례 크게 ---------- */
+#dz-val { position: absolute; left: 0; top: 0; display: flex; align-items: baseline; gap: 12px; padding: 5px 15px 6px; border: 3px solid var(--rc, #2f7fd6); border-radius: 13px; background: var(--panel); white-space: nowrap; pointer-events: none; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12); }
+#dz-val[hidden] { display: none; }
+#dz-val b { font-size: 27px; font-weight: 800; line-height: 1.2; color: var(--rc, #2f7fd6); font-variant-numeric: tabular-nums; }
+#dz-val span { font-size: 17px; font-weight: 650; color: var(--ink); }
+.lg-now { position: relative; height: 25px; margin-bottom: -3px; }
+.lg-now[hidden] { display: none; }
+.lg-now span { position: absolute; bottom: 7px; transform: translateX(-50%); font-size: 15px; font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--ink); }
+.lg-now i { position: absolute; bottom: -2px; transform: translateX(-50%); border: 6px solid transparent; border-top: 8px solid var(--ink); border-bottom: 0; }
+@media (min-width: 901px) {
+  #app[data-page="deadzone"] #legends:not(.min) { width: 320px; }
+  #app[data-page="deadzone"] #legends .legend { padding: 11px 14px 12px; gap: 8px; }
+  #app[data-page="deadzone"] #legends .legend .t { font-size: 19px; padding-right: 34px; }
+  #app[data-page="deadzone"] #legends .legend canvas { height: 21px; border-radius: 3px; }
+  #app[data-page="deadzone"] #legends .legend .ticks { font-size: 18px; font-weight: 600; }
+  #app[data-page="deadzone"] #dz-cap { max-width: min(780px, calc(100% - 374px)); }
+}
+@media (min-width: 901px) and (max-width: 1500px) {
+  #app[data-page="deadzone"] #legends:not(.min) { width: 272px; }
+  #app[data-page="deadzone"] #legends .legend .t { font-size: 17px; }
+  #app[data-page="deadzone"] #legends .legend .ticks { font-size: 16px; }
+  #app[data-page="deadzone"] #dz-cap { max-width: min(780px, calc(100% - 326px)); }
+  #dz-val b { font-size: 24px; } #dz-val span { font-size: 16px; }
+}
+@media (max-width: 900px) { #dz-val { gap: 8px; padding: 3px 10px 4px; border-width: 2px; } #dz-val b { font-size: 19px; } #dz-val span { font-size: 13px; } }
+/* 큰 범례가 열려 있으면 Threshold 줄의 작은 범례 (같은 내용) 는 숨김 */
+#app[data-page="deadzone"] #stage:has(#legends:not(.min)) #s-cut-key { display: none; }
+
+/* ---- 3D_25: 자동 재생이 끝나면 아래 '단면 보기 · Threshold' 줄을 다시 보여 줌 ---- */
+#app.sn-story.story-end #s-thr, #app.dz-story.story-end #s-thr { display: flex !important; }
+
 /* 3D 와 오른쪽 칸 사이 경계선: 누른 채 좌우로 끌면 폭이 바뀜 (유동장 예측 탭에는 없음) */
 #side-split { grid-area: charts; justify-self: start; position: relative; z-index: 15; width: 14px; margin-left: -7px; cursor: col-resize; touch-action: none; }
 #side-split::before { content: ""; position: absolute; inset: 0 auto 0 6px; width: 3px; background: transparent; transition: background .12s; }
@@ -899,6 +930,7 @@ header .pages { order: 2; margin-left: auto; padding: 5px; gap: 5px; border-radi
     <canvas id="cv"></canvas>
     <canvas id="dz-tr" hidden aria-hidden="true"></canvas>
     <div id="labels"><svg id="dz-ov" style="display:none" aria-hidden="true"></svg></div>
+    <div id="dz-val" hidden></div>
     <div id="dz-cap" hidden><div id="dz-cap-n"></div><div id="dz-cap-t" aria-live="polite"></div><div id="dz-cap-k"></div><button type="button" id="dz-cap-x" aria-label="설명 닫기" title="설명 닫기">✕</button></div>
 
     <!-- 3D 안 위쪽: 결과 선택 (왼쪽으로 접을 수 있음) + 세부 설정(접이식) -->
@@ -1102,11 +1134,13 @@ header .pages { order: 2; margin-left: auto; padding: 5px; gap: 5px; border-radi
       </div>
       <div class="legend" id="lg-field">
         <div class="t" id="lg-title"></div>
+        <div class="lg-now" id="lg-now" hidden></div>
         <canvas id="lg-bar" width="256" height="10"></canvas>
         <div class="ticks"><span id="lg-lo"></span><span id="lg-mid"></span><span id="lg-hi"></span></div>
       </div>
       <div class="legend" id="lg-flow">
         <div class="t" id="lg-ftitle">속도 (m/s)</div>
+        <div class="lg-now" id="lg-fnow" hidden></div>
         <canvas id="lg-fbar" width="256" height="10"></canvas>
         <div class="ticks"><span id="lf0">0</span><span id="lf1">2</span><span id="lf2">4</span><span id="lf3">6 이상</span></div>
       </div>
@@ -2466,7 +2500,7 @@ function paintBar(canvas, lut) {
   for (let x = 0; x < 256; x++) for (let y = 0; y < 10; y++) { const i = (y * 256 + x) * 4; img.data[i] = lut[x * 4]; img.data[i + 1] = lut[x * 4 + 1]; img.data[i + 2] = lut[x * 4 + 2]; img.data[i + 3] = 255; }
   ctx.putImageData(img, 0, 0);
 }
-const SLUT = rampLut(RAMPS.SW, false), CUTLUT = rampLut(RAMPS.CUT, false);
+const SLUT = rampLut(RAMPS.SW, false), CUTLUT = rampLut(RAMPS.CUT, false), CUTLUT_R = rampLut(RAMPS.CUT.slice().reverse(), false); // 3D_24: '미만' 범례 = 왼쪽 (낮은 값) 이 진함
 const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 
 // ---------- data ----------
@@ -2791,7 +2825,7 @@ function buildVolume() {
               float qq = s.r * 255.0;
               if (s.b > 0.5 && (uCutDir > 0.0 ? qq >= uCut : qq < uCut)) {
                 float f = clamp((qq - uCut) / (uCutFar - uCut), 0.0, 1.0);
-                float g = uCutDir > 0.0 ? f : 1.0 - f; /* 3D_16: 색 진하기 = 값 크기 (미만이면 기준 근처가 진함) */
+                float g = f; /* 3D_24: 기준에서 멀수록 진하게 */
                 float a = 1.0 - exp(-(0.25 + 4.5 * f) * uStep); /* 3D_16: 기준 근처는 거의 투명, 기준에서 멀수록 짙게 */
                 acc.rgb += (1.0 - acc.a) * a * texture2D(uCutLut, vec2(g * (255.0 / 256.0) + 0.5 / 256.0, 0.5)).rgb; acc.a += (1.0 - acc.a) * a;
                 if (acc.a > 0.985) break;
@@ -2897,7 +2931,7 @@ function buildPoints() {
     uniforms: u, transparent: true, depthWrite: false,
     vertexShader: MAP_GLSL + `
       attribute float aQ; uniform float uThr, uDir, uSize, uScale, uCutOn, uCut, uCutDir, uCutFar; varying float vN; varying float vVis; varying float vF; varying float vG;
-      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); float n = toN(aQ / 254.0); vN = n; vF = clamp((aQ - uCut) / (uCutFar - uCut), 0.0, 1.0); vG = uCutDir > 0.0 ? vF : 1.0 - vF;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); float n = toN(aQ / 254.0); vN = n; vF = clamp((aQ - uCut) / (uCutFar - uCut), 0.0, 1.0); vG = vF; /* 3D_24 */
         float vis = aQ < 0.0 ? 0.0 : (uCutOn > 0.5 ? (uCutDir > 0.0 ? step(uCut, aQ) : 1.0 - step(uCut, aQ)) : (uDir > 0.0 ? step(uThr, n) : step(n, uThr))); vVis = vis;
         gl_PointSize = vis * uSize * uScale / -mv.z * (uCutOn > 0.5 ? 0.5 : 1.0); /* Threshold 표시에서는 점을 절반 크기로 */ gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform sampler2D uLut, uCutLut; uniform float uOpacity, uCutOn; varying float vN; varying float vVis; varying float vF; varying float vG;
@@ -3501,15 +3535,15 @@ function updateLegend() {
     const below = state.cutDir < 0, rel = v === "T" && state.cutRel, abs = v === "T" && !state.cutRel && state.cutAbs, cv = cutVal(v, state.k), fv = cutFarVal(v, state.k);
     const thrV = v === "X" ? (cv * 100 + 0.05).toFixed(1) : v === "S" ? fmtUs(Math.pow(10, cv)) : rel ? (cv - 273.15).toFixed(2) : abs ? (cv - 273.15).toFixed(1) : (cv - 273.15 + 0.05).toFixed(1);
     const farV = v === "X" ? (fv * 100).toFixed(0) : v === "S" ? fmtUs(Math.pow(10, fv)) : (fv - 273.15).toFixed(1);
-    paintBar($("lg-bar"), CUTLUT);
+    paintBar($("lg-bar"), state.cutDir < 0 ? CUTLUT_R : CUTLUT);
     const tgD = abs && CX.kind === "heat" && CX.info ? cv - 273.15 - CX.info.target : null;
     $("lg-title").textContent = rel ? `온도 ${below ? "<" : ">"} 평균 ${below ? "−" : "+"} ${Math.abs(state.cutRel).toFixed(1)} °C = ${thrV} °C (Threshold)` : abs ? `온도 ${below ? "<" : "≥"} ${thrV} °C (${tgD == null ? "" : Math.abs(tgD) < 0.05 ? "목표 온도 · " : `목표 ${CX.info.target} ${tgD < 0 ? "−" : "+"} ${Math.abs(tgD).toFixed(1)} · `}Threshold)` : `${V.name} ${below ? "<" : "≥"} ${thrV} ${V.unit} (Threshold)`;
     if (DZON) $("lg-title").textContent = $("lg-title").textContent.replace(/ \(.*Threshold\)$/, "");
     const K = cutKeyLabels(v, state.k, cv, fv);
     $("lg-lo").textContent = K.lo; $("lg-mid").textContent = K.mid; $("lg-hi").textContent = K.hi;
-    $("lg-note").textContent = `값이 낮을수록 연하게, 높을수록 진하게 (${K.lo} → ${K.hi} ${V.unit} · 기준 ${K.thr} ${V.unit} ${below ? "미만" : "이상"}만 표시 · 이 시각 자료)`;
-    const kb = $("s-cut-bar"); if (kb && kb.getContext) { paintBar(kb, CUTLUT); $("s-ck-lo").textContent = K.lo; $("s-ck-mid").textContent = K.mid; $("s-ck-hi").textContent = K.hi + " " + V.unit;
-      kb.parentNode.parentNode.title = `색과 값 (이 시각): 연한 색 = ${K.lo} ${V.unit} → 진한 색 = ${K.hi} ${V.unit} (값이 높을수록 진함 · 기준 ${K.thr} ${V.unit} ${below ? "미만" : "이상"}만 표시)`; }
+    $("lg-note").textContent = `기준에서 멀수록 진하게 (${K.lo} → ${K.hi} ${V.unit} · 기준 ${K.thr} ${V.unit} ${below ? "미만" : "이상"}만 표시 · 이 시각 자료)`;
+    const kb = $("s-cut-bar"); if (kb && kb.getContext) { paintBar(kb, state.cutDir < 0 ? CUTLUT_R : CUTLUT); $("s-ck-lo").textContent = K.lo; $("s-ck-mid").textContent = K.mid; $("s-ck-hi").textContent = K.hi + " " + V.unit;
+      kb.parentNode.parentNode.title = `색과 값 (이 시각): ${below ? "진한" : "연한"} 색 = ${K.lo} ${V.unit} → ${below ? "연한" : "진한"} 색 = ${K.hi} ${V.unit} (기준에서 멀수록 진함 · 기준 ${K.thr} ${V.unit} ${below ? "미만" : "이상"}만 표시)`; }
   }
   paintBar($("lg-fbar"), planeOn() && state.pl.lut ? dzLut(state.pl.v) : SLUT);
   const pv = planeOn() ? state.pl.v : "U", [plo, phi] = planeOn() && state.pl.fix ? state.pl.fix : pv === "U" ? [0, state.uref] : planeRange();
@@ -3921,12 +3955,13 @@ function snText() { // 순서 목록
   ol.querySelectorAll(".dz-nd").forEach((b) => b.addEventListener("click", () => snGo(Number(b.dataset.snn))));
   snMark();
 }
+function storyEndMark() { document.getElementById("app").classList.toggle("story-end", SNP.st === "end" || DZP_.st === "end"); }
 function snMark() {
   const on = SNP.st !== "idle", b = $("story-btn");
   document.querySelectorAll("#sn-chain .dz-nd").forEach((x) => { const i = Number(x.dataset.snn); x.classList.toggle("on", on && i === SNP.i); x.classList.toggle("done", on && i < SNP.i);
     if (on && i === SNP.i) x.setAttribute("aria-current", "step"); else x.removeAttribute("aria-current"); });
   if (b && b.classList) b.innerHTML = SNP.st === "play" ? "<b>❚❚</b> 멈춤" : SNP.st === "pause" ? "<b>▶</b> 이어서 보기" : SNP.st === "end" ? "<b>↻</b> 다시 보기" : `${DZ_EYE}최적 위치 확인하기`;
-  document.getElementById("app").classList.toggle("sn-story", on); slSync();
+  document.getElementById("app").classList.toggle("sn-story", on); storyEndMark(); slSync();
 }
 function snCap(cap, key) {
   const c = $("dz-cap"); if (!c || !c.classList) return; c.hidden = false;
@@ -3992,6 +4027,7 @@ function slClose(restore) { // 켜기 전 화면 (Threshold · 흐름) 으로
 function slDrop() { if (slOn()) slClose(false); } // 이야기 · 케이스 · 탭이 바뀔 때
 function slInit() {
   $("sl-tg").addEventListener("click", slToggle);
+  ["pointerdown", "keydown", "input"].forEach((t) => $("s-thr").addEventListener(t, () => { if (SNP.st === "end") snIdle(); if (DZP_.st === "end") dzIdle(); }, true));
   $("sl-pos").addEventListener("input", (e) => { state.pl.scan = false; state.pl.pos[state.pl.axis] = Number(e.target.value); $("ppos").value = e.target.value; updatePlane(); if ($("sl-scan").getAttribute("aria-pressed") === "true") syncButtons(); });
   $("sl-scan").addEventListener("click", () => { state.pl.scan = !state.pl.scan; syncButtons(); });
 }
@@ -4315,8 +4351,9 @@ const DZP = { // 흐름 단면 색 = pptx 그림 색: 온도 연한 → 진한 �
   U: ["#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08519c", "#08306b"]
 };
 const DZLUT = {}, DZTEX = {};
-function dzLut(v) { if (!DZLUT[v]) DZLUT[v] = rampLut(DZP[v] || DZP.T, false); return DZLUT[v]; }
-function dzTex(v) { if (!DZTEX[v]) { const t = new THREE.DataTexture(dzLut(v), 256, 1, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; DZTEX[v] = t; } return DZTEX[v]; }
+const dzLk = (v) => (v === "T" && CX.kind === "heat" ? "Tr" : v); // 3D_24: 승온 = 차가울수록 진하게
+function dzLut(v) { const k = dzLk(v); if (!DZLUT[k]) DZLUT[k] = rampLut(k === "Tr" ? DZP.T.slice().reverse() : DZP[v] || DZP.T, false); return DZLUT[k]; }
+function dzTex(v) { const k = dzLk(v); if (!DZTEX[k]) { const t = new THREE.DataTexture(dzLut(v), 256, 1, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; DZTEX[k] = t; } return DZTEX[k]; }
 const DZK = 273.15;
 // ---- 3D_19: 발생 과정 이야기. 마디 (l 이름 · tm 시각) 마다 장면 (shot) 을 차례로 재생 ----
 //   cap 자막 · key 색의 뜻 · t0→t1 (s, "end" = 끝 시각) 을 dur 초 동안 재생 · hold 끝에 머무는 초
@@ -4345,9 +4382,9 @@ const DZC = {
         { l: "가열", tm: `0–${e} min`, shots: [
           { cap: "가열하면 목표 온도에 닿은 곳부터 투명해짐", key: red, t0: 0, t1: "end", cut: "Tlow", dur: 8, hold: 1.5, slowEnd: true }] },
         { l: "편심 배치", shots: [
-          { cap: "팬과 벽돌이 비대칭이라 팬 바람이 한쪽 틈으로 쏠려 내려감", key: "팬 · 벽돌 단면 · 진할수록 뜨거움", t0: "end", plane: { axis: "y", pos: -0.21, v: "T", fix: "auto" }, dur: 7 }] },
+          { cap: "팬과 벽돌이 비대칭이라 팬 바람이 한쪽 틈으로 쏠려 내려감", key: "팬 · 벽돌 단면 · 연할수록 뜨거움", t0: "end", plane: { axis: "y", pos: -0.21, v: "T", fix: "auto" }, dur: 7 }] },
         { l: "유동·열 수송 비대칭", shots: [
-          { cap: "자리마다 열교환이 달라 끝벽 쪽이 덜 데워짐", key: "옆벽 앞 단면 · 연할수록 차가움", t0: "end", plane: { axis: "y", pos: 1.11, v: "T", fix: "auto" }, tr: { n: 260, life: 0.45 }, ring: { box: [-2.969, -2.25, 1.0, 1.176, 0.1, 0.9] }, ring0: true, dur: 7 }] }, // 고리 = pptx 7쪽 동그라미 자리
+          { cap: "자리마다 열교환이 달라 끝벽 쪽이 덜 데워짐", key: "옆벽 앞 단면 · 진할수록 차가움", t0: "end", plane: { axis: "y", pos: 1.11, v: "T", fix: "auto" }, tr: { n: 260, life: 0.45 }, ring: { box: [-2.969, -2.25, 1.0, 1.176, 0.1, 0.9] }, ring0: true, dur: 7 }] }, // 고리 = pptx 7쪽 동그라미 자리
         { l: "벽면 열손실", shots: [
           { cap: "끝벽으로 열이 빠지는데 더운 공기 보충은 부족", key: "파란 화살표 = 벽면 열손실 (대칭면은 없음)", t0: "end", cut: "Tlow", wall: true, ring0: true, dur: 5.5 }] },
         { l: "냉점 = Dead zone", shots: [
@@ -4433,7 +4470,7 @@ const DZ_EYE = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stro
 const dzLen = (n) => n.shots.reduce((a, s) => a + s.dur + (s.hold || 0) + 0.8, 0);
 function dzMarkUI() {
   slSync();
-  const st = DZP_.st, on = st === "play" || st === "pause" || st === "end";
+  const st = DZP_.st, on = st === "play" || st === "pause" || st === "end"; storyEndMark();
   document.querySelectorAll("#dz-chain .dz-nd").forEach((b) => { const i = Number(b.dataset.dzn); b.classList.toggle("on", on && i === DZP_.i); b.classList.toggle("done", on && i < DZP_.i);
     if (on && i === DZP_.i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
     if (!on || i !== DZP_.i) b.style.setProperty("--p", on && i < DZP_.i ? 1 : 0); });
@@ -4470,7 +4507,7 @@ function dzText() {
     const on = (el, ev, fn) => { if (el && el.addEventListener) el.addEventListener(ev, fn); };
     on($("frame"), "input", dzCancel); on($("play"), "click", dzCancel); on($("s-cut"), "input", dzCancel);
     document.querySelectorAll("[data-cut], [data-cutside]").forEach((b) => on(b, "click", dzCancel));
-    on($("dz-play"), "click", dzToggle); on($("dz-cap-x"), "click", dzCancel);
+    on($("dz-play"), "click", dzToggle); on($("dz-cap-x"), "click", () => { const mid = DZON && (DZP_.st === "play" || DZP_.st === "pause"); dzCancel(); if (mid) dzPoster(DZRUN).catch((e) => console.error(e)); });
     document.querySelectorAll("[data-obj], [data-kk]").forEach((b) => on(b, "click", dzExit));
     on($("case-cond"), "change", dzExit);
     document.querySelectorAll('[data-cut="off"], [data-flow]').forEach((b) => on(b, "click", () => { dzCancel(); dzRingOff(); dzSenBack(); }));
@@ -4481,6 +4518,13 @@ function dzText() {
 }
 // ---------- 데드존 탭 (A · B · C 큰 버튼 → 발생 과정) ----------
 let DZON = false, DZSAVE = null, DZKIND = "mix";
+function autoRun(page, run) { // 3D_25: 센서 배치 = 최적 위치 확인하기, 데드존 = 데드존 확인하기
+  const id = DZRUN, go = () => { if (DZRUN !== id || document.getElementById("app").dataset.page !== page) return; run(); };
+  if (!document.hidden) { go(); return; }
+  document.addEventListener("visibilitychange", function f() { if (document.hidden) return; document.removeEventListener("visibilitychange", f); go(); });
+}
+const autoSensor = () => autoRun("sensor", () => { if (!STORY && CX.kind === "mix") snGo(0); });
+const autoDead = () => autoRun("deadzone", () => dzStory(0));
 async function dzEnter(kind) { DZBUSY++; try { await dzEnter1(kind); } catch (e) { console.error(e); } finally { DZBUSY--; } }
 async function dzEnter1(kind) { // 케이스 버튼: 그 케이스를 열고 데드존 장면 (정지) 을 보여 줌
   dzCancel(); const run = DZRUN; DZKIND = kind; stop(); dzRingOff();
@@ -4488,11 +4532,12 @@ async function dzEnter1(kind) { // 케이스 버튼: 그 케이스를 열고 데
   while (caseBusy) { await dzSleep(40); if (run !== DZRUN) return; } // 앞에 누른 케이스를 아직 읽는 중
   if (CX.kind !== kind) { await switchCase(kind); if (run !== DZRUN) return; }
   if (CX.kind !== kind) { DZKIND = CX.kind; return; } // 자료를 읽지 못함 (안내 글은 switchCase 가 표시)
-  await dzPoster(run);
+  if (document.hidden) await dzPoster(run); // 창이 가려져 있으면 데드존 장면을 놓고 기다림
+  if (run === DZRUN) autoDead();
 }
 async function dzPoster(run) { const p = DZC[CX.kind].poster; dzSet(p, false); if (await dzWaitFrame(run)) dzRingSet(p.ring, false); dzMarkUI(); }
 async function dzPage(on) { // 데드존 탭에 들어가고 나올 때: 센서 배치 탭의 화면 (시각 · 시점 · 표시) 을 기억했다가 되돌림
-  if (on === DZON) { if (on) drawDZ(); return; }
+  if (on === DZON) { if (on) { drawDZ(); autoDead(); } else autoSensor(); return; } // 유동장 예측 탭에서 돌아옴
   slDrop();
   DZON = on; const V = window.__viz;
   if (on) {
@@ -4511,7 +4556,7 @@ async function dzPage(on) { // 데드존 탭에 들어가고 나올 때: 센서 
     if (CX.kind !== "mix") { await switchCase("mix"); if (DZON) return; } // 센서 배치는 CO₂ 주입 · 혼합만
     const S = DZSAVE; DZSAVE = null; DZSEN = null;
     if (S) V.set(Object.assign({}, S.set, { layers: S.layers, cam: S.cam, target: S.target, t: S.t }));
-    drawCharts(); drawK();
+    drawCharts(); drawK(); autoSensor();
   }
 }
 // ---- 이야기 재생 ----
@@ -4686,7 +4731,7 @@ function lgSet(open) { const b = $("lg-tg"); if (b && b.click && lgIsOpen() !== 
 function dzLegendOpen() { if (DZON) lgSet(true); } // 범례는 데드존 탭에서만 저절로 폄
 // ---- pptx 동그라미 = 3D 고리, pptx 8쪽 끝벽 열손실 화살표 (그 시각 · 그 조건에서만) ----
 function dzRingSet(spec, wall) { DZR.spec = spec; DZR.box = null; DZR.wall = !!wall; DZR.key = CX.key; DZR.k = state.k; needs = true; }
-function dzRingOff() { DZR.spec = null; DZR.box = null; DZR.wall = false; const r = $("dz-ov"); if (r && r.style) { r.innerHTML = ""; r.style.display = "none"; } }
+function dzRingOff() { DZR.spec = null; DZR.box = null; DZR.wall = false; dzValShow(null); const r = $("dz-ov"); if (r && r.style) { r.innerHTML = ""; r.style.display = "none"; } }
 function dzBox(o) { // 조건을 만족하는 9 cm 칸 (반쪽) 의 10–90 백분위 상자 (o.box 면 그 상자 그대로)
   if (o.box) return o.box.slice();
   const v = o.v, k = state.k, Vq = vol(v, k); if (!Vq) return null;
@@ -4706,9 +4751,43 @@ function dzBox(o) { // 조건을 만족하는 9 cm 칸 (반쪽) 의 10–90 백�
   const bx = pr(X), by = pr(Y), bz = pr(Z), h = S / 2;
   return [bx[0] - h, bx[1] + h, by[0] - h, by[1] + h, bz[0] - h, bz[1] + h];
 }
+// ---- 3D_24: 동그라미 안의 실제 값 (그 시각 · 그 조건, 9 cm 칸의 중앙값, 팬 고장은 천장 공간 평균) 과 범례 위 표시 ----
+const DZV = { key: "", val: null };
+function dzZone() {
+  const o = DZR.spec, b = DZR.box, k = state.k; if (!o || !b || !haveFrame(k)) return null;
+  const pl = planeOn(), v = pl ? state.pl.v : state.cut ? state.var : null; if ((v !== "T" && v !== "X") || (o.v && o.v !== v) || (!pl && o.low != null && state.cutDir > 0)) return null; // 동그라미와 다른 값을 보는 중이면 표시 안 함
+  const below = state.cutDir < 0, qc = pl ? 0 : cutQ(v, k), key = [CX.key, k, v, pl, below, qc.toFixed(2), JSON.stringify(o)].join("|"); if (DZV.key === key) return DZV.val;
+  DZV.key = key; DZV.val = null; const Vq = vol(v, k), r = qRange(v, k), A = []; let th = null; if (!Vq) return null;
+  if (o.low != null) { const a = []; for (let i = 0; i < Vq.length; i++) if (Vq[i] !== 255) a.push(Vq[i]); a.sort((x, y) => x - y); th = a[Math.min(a.length - 1, Math.floor(o.low * a.length))]; }
+  for (let hx = 0; hx < NXH; hx++) { const x = coord(0, hx); if (o.box && (x < b[0] || x > b[1])) continue;
+    for (let iy = 0; iy < NY; iy++) { const y = coord(1, iy); if (o.box && (y < b[2] || y > b[3])) continue;
+      for (let iz = 0; iz < NZ; iz++) { const z = coord(2, iz); if (o.box && (z < b[4] || z > b[5])) continue;
+        const q = Vq[gi(hx, iy, iz)]; if (q === 255) continue; if (th != null ? q <= th && (pl || !below || q < qc) : pl ? true : below ? q < qc : q >= qc) A.push(q); } } } // 여름 60 °C: 가장 찬 3 % 중 목표를 넘은 칸은 뺌
+  if (A.length < 3) return null;
+  A.sort((x, y) => x - y); let raw = decodeQ(A[A.length >> 1], r), lo, hi; const X = v === "X";
+  if (CX.kind === "fault" && v === "T" && !pl && DZ && DZ.fault) raw = DZ.fault.Ttop[dzIdx(FR.t[k], DZ.fault.t)] + 273.15; // 팬 고장: 오른쪽 그래프의 '천장 공간' 과 같은 값 (한 화면에 숫자가 둘이 되지 않게)
+  if (pl && CX.kind === "heat" && raw - 273.15 > CX.info.target - 0.05) return null; // 여름 60 °C 단면: 목표에 닿은 자리에는 값을 붙이지 않음
+  if (pl) [lo, hi] = state.pl.fix || planeRange(); else { const c = cutVal(v, k), f = cutFarVal(v, k); lo = Math.min(c, f); hi = Math.max(c, f); }
+  const n = (x) => String(+x.toFixed(1)), ref = X ? `기준 ${pl ? 40 : n(cutVal(v, k) * 100 + 0.05)} %` : CX.kind === "heat" ? `목표 ${n(CX.info.target)} °C` : pl ? "" : `기준 ${n(cutVal(v, k) - 273.15)} °C`;
+  return (DZV.val = { big: X ? (raw * 100).toFixed(2) + " %" : (raw - 273.15).toFixed(1) + " °C", ref, p: hi > lo ? Math.max(0, Math.min(1, (raw - lo) / (hi - lo))) : 0.5, pl, n: A.length });
+}
+function dzValShow(z, cx, by, col, w, h) { // cx, by = 동그라미 아래 끝 (화면 px)
+  const e = $("dz-val"); if (!e || !e.style) return;
+  if (!z) { if (!e.hidden) e.hidden = true; } else {
+    const t = z.big + "|" + z.ref; if (e.dataset.t !== t) { e.dataset.t = t; e.innerHTML = `<b>${z.big}</b>` + (z.ref ? `<span>${z.ref}</span>` : ""); }
+    e.style.setProperty("--rc", col); e.hidden = false;
+    const W = e.offsetWidth, H = e.offsetHeight, th = $("s-thr"), sb = $("stage").getBoundingClientRect(), tb = th && th.getBoundingClientRect ? th.getBoundingClientRect() : null;
+    const bot = tb && tb.height && getComputedStyle(th).visibility !== "hidden" && tb.top > sb.top ? Math.min(h, tb.top - sb.top) : h; // 아래 조작줄에 안 가리게
+    e.style.transform = `translate(${Math.round(Math.max(8, Math.min(w - W - 8, cx - W / 2)))}px, ${Math.round(Math.max(8, Math.min(bot - H - 8, by - H / 2)))}px)`;
+  }
+  [["lg-now", !!z && !z.pl], ["lg-fnow", !!z && z.pl]].forEach(([id, on]) => { const m = $(id); if (!m || !m.dataset) return; if (!on) { if (!m.hidden) m.hidden = true; return; }
+    const p = (z.p * 100).toFixed(1), s = p + (z.pl ? "p" : ""); m.hidden = false; if (m.dataset.p === s) return; m.dataset.p = s;
+    m.innerHTML = `<span style="left:${p}%${p < 16 ? ";transform:none;left:0" : p > 84 ? ";transform:none;left:auto;right:0" : ""}">${z.pl ? "동그라미 안" : "Dead zone"}</span><i style="left:${p}%"></i>`; });
+}
 function dzRingUpdate(w, h) {
   const el = $("dz-ov"); if (!el || !el.style) return;
-  if ((!DZR.spec && !DZR.wall) || DZR.key !== CX.key || DZR.k !== state.k || STORY || slOn()) { if (el.style.display !== "none") { el.style.display = "none"; el.innerHTML = ""; } return; }
+  if ((!DZR.spec && !DZR.wall) || DZR.key !== CX.key || DZR.k !== state.k || STORY || slOn()) { if (el.style.display !== "none") { el.style.display = "none"; el.innerHTML = ""; } dzValShow(null); return; }
+  let zv = null, zx = 0, zy = 0;
   const P = (x, y, z) => { _v.set(x, y, z).project(camera); return _v.z < 1 ? [(_v.x + 1) / 2 * w, (1 - _v.y) / 2 * h] : null; };
   const col = (DZC[CX.kind] || DZC.mix).ring; let s = "";
   if (DZR.wall) { // 끝벽 (x = 끝) 면 + 바깥으로 나가는 화살표 (pptx 8쪽 '벽면 열손실')
@@ -4722,16 +4801,18 @@ function dzRingUpdate(w, h) {
     }));
   }
   if (DZR.spec) {
-    if (!DZR.box) { if (!haveFrame(state.k)) { el.style.display = "none"; return; } DZR.box = dzBox(DZR.spec); if (!DZR.box) DZR.spec = null; }
+    if (!DZR.box) { if (!haveFrame(state.k)) { el.style.display = "none"; dzValShow(null); return; } DZR.box = dzBox(DZR.spec); if (!DZR.box) DZR.spec = null; }
     const b = DZR.box;
     if (b) {
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, ok = false;
       for (let c = 0; c < 8; c++) { const a = P(b[c & 1 ? 1 : 0], b[c & 2 ? 3 : 2], b[c & 4 ? 5 : 4]); if (!a) continue; ok = true; x0 = Math.min(x0, a[0]); x1 = Math.max(x1, a[0]); y0 = Math.min(y0, a[1]); y1 = Math.max(y1, a[1]); }
       if (ok) { const f = DZR.spec.f || 0.62, rw = (x1 - x0) * f + 16, rh = (y1 - y0) * f + 16; // 상자를 감싸는 타원 (pptx 동그라미처럼 조금 넉넉하게)
         s += `<ellipse cx="${((x0 + x1) / 2).toFixed(1)}" cy="${((y0 + y1) / 2).toFixed(1)}" rx="${rw.toFixed(1)}" ry="${rh.toFixed(1)}" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="5"/>`
-          + `<ellipse cx="${((x0 + x1) / 2).toFixed(1)}" cy="${((y0 + y1) / 2).toFixed(1)}" rx="${rw.toFixed(1)}" ry="${rh.toFixed(1)}" fill="none" stroke="${col}" stroke-width="3"/>`; }
+          + `<ellipse cx="${((x0 + x1) / 2).toFixed(1)}" cy="${((y0 + y1) / 2).toFixed(1)}" rx="${rw.toFixed(1)}" ry="${rh.toFixed(1)}" fill="none" stroke="${col}" stroke-width="3"/>`;
+        zv = dzZone(); zx = (x0 + x1) / 2; zy = (y0 + y1) / 2 + rh; }
     }
   }
+  dzValShow(zv, zx, zy, col, w, h);
   el.setAttribute("viewBox", `0 0 ${w} ${h}`); el.innerHTML = s; el.style.display = s ? "" : "none";
 }
 
@@ -4911,6 +4992,8 @@ async function boot() {
       }
     };
     if (document.getElementById("app").dataset.page === "deadzone") dzPage(true); // 주소 #deadzone 으로 열었거나 읽는 동안 눌렀을 때
+    else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", autoSensor, { once: true }); // 3D 가 페이지 나머지보다 먼저 준비됨: 어느 탭인지 정해진 뒤에 시작
+    else autoSensor(); // 처음 열면 센서 배치 자동 재생
   } catch (err) {
     $("status").textContent = "불러오기 실패: " + err.message;
     console.error(err);
